@@ -1,0 +1,34 @@
+{
+  "dataset": "Student Performance",
+  "author": "Paulo Cortez",
+  "doi": "10.24432/C5TG7T",
+  "source_page": "https://archive.ics.uci.edu/dataset/320/student-performance",
+  "source_url": "https://archive.ics.uci.edu/static/public/320/student-performance.zip",
+  "downloaded_at_utc": "2026-12-09T17:55:03.474384+00:00",
+  "synthetic": false,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "analysis_file": "student-mat.csv",
+  "files": [
+    {
+      "file": "student-performance.zip",
+      "bytes": 40735,
+      "sha256": "82ae9d66437b9808df42e8c89d2bb179c46e9cfbcf06f38abc1d20b3b747e177"
+    },
+    {
+      "file": "student-mat.csv",
+      "bytes": 56993,
+      "sha256": "e47f9ee225e1ee6e69b7564e6dac7123e80b8486677fe111f351964cef5dec80"
+    },
+    {
+      "file": "student-por.csv",
+      "bytes": 93220,
+      "sha256": "a7594a11d7771c0efe1a740824e0e833da9c4cad07c39a9766a874575563fb3f"
+    },
+    {
+      "file": "student.txt",
+      "bytes": 3206,
+      "sha256": "f8d3e734e237071312790ca667330c66d75e706317f8d5e2125c479d70e962c1"
+    }
+  ]
+}
