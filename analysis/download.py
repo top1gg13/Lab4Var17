@@ -3,6 +3,9 @@ import hashlib
 import io
 import json
 import logging
+import shutil
+import ssl
+import subprocess
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,7 +18,7 @@ RAW = ROOT / "data" / "raw"
 ARCHIVE_NAME = "student-performance.zip"
 SOURCE_PAGE = "https://archive.ics.uci.edu/dataset/320/student-performance"
 SOURCE_URL = (
-    "https://archive.ics.uci.edu/static/public/320/student-performance.zip"
+    "https://archive.ics.uci.edu/static/public/320/student%2Bperformance.zip"
 )
 MEMBERS = ("student-mat.csv", "student-por.csv", "student.txt")
 
@@ -29,6 +32,21 @@ def fetch(url):
             with urlopen(request, timeout=60) as response:
                 return response.read()
         except (URLError, TimeoutError, OSError) as error:
+            if isinstance(getattr(error, "reason", error), ssl.SSLCertVerificationError):
+                curl = shutil.which("curl.exe")
+                if curl:
+                    logging.warning("Python отклонил сертификат. Пробую curl.exe.")
+                    result = subprocess.run(
+                        [curl, "--fail", "--silent", "--show-error", "--location",
+                         "--proto", "=https", "--max-time", "60", url],
+                        capture_output=True,
+                        check=False,
+                    )
+                    if result.returncode == 0:
+                        return result.stdout
+                    detail = result.stderr.decode(errors="replace").strip()
+                    raise RuntimeError(f"Python: {error}. curl.exe: {detail}") from error
+                raise RuntimeError(f"Ошибка проверки сертификата: {error}") from error
             if attempt == 2:
                 raise RuntimeError(
                     f"Не удалось загрузить Student Performance: {error}"
@@ -91,12 +109,15 @@ def main():
     if args.archive:
         payload = args.archive.read_bytes()
     else:
-        cached_archive = RAW / ARCHIVE_NAME
-        if cached_archive.is_file():
-            logging.info("Использую локальный архив %s", cached_archive)
-            payload = cached_archive.read_bytes()
-        else:
+        logging.info("Загружаю архив с UCI: %s", SOURCE_URL)
+        try:
             payload = fetch(SOURCE_URL)
+        except RuntimeError as error:
+            cached_archive = RAW / ARCHIVE_NAME
+            if not cached_archive.is_file():
+                raise
+            logging.warning("%s. Использую локальный архив %s", error, cached_archive)
+            payload = cached_archive.read_bytes()
     save_snapshot(payload)
     logging.info("Архив, исходные CSV, описание и SHA-256 сохранены в %s", RAW)
 
